@@ -13,6 +13,8 @@
  */
 export const config = { path: '/api/design-intent' };
 
+import { corsFor, guardPaidCall } from '../lib/paidCallGuard.js';
+
 const SCHEMA_HINT = `Translate the customer's words into ONLY these fields (omit anything not implied):
 {
  "prefs": {
@@ -27,10 +29,14 @@ const SCHEMA_HINT = `Translate the customer's words into ONLY these fields (omit
  "notes": "one sentence explaining the mapping for the designer"
 }`;
 
-export default async (req) => {
-  const headers = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
+export default async (req, context) => {
+  // Every POST spends Anthropic credits: origin allowlist + per-IP/daily caps,
+  // the same guard as floorplan/leonardo (netlify/lib/paidCallGuard.js).
+  const headers = { 'content-type': 'application/json', ...corsFor(req) };
   if (req.method === 'OPTIONS') return new Response('', { status: 204, headers });
   if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'POST only' }), { status: 405, headers });
+  const denied = await guardPaidCall(req, context, 'design-intent', headers);
+  if (denied) return denied;
 
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
