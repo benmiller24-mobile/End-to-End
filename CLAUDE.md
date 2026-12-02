@@ -111,6 +111,6 @@ acceptance gates. Start there when picking up work; it also lists where this fil
 audited diagnosis of why auto-design has never been right (verified solver defects,
 self-referential eval floor) and the phased generate-and-score rebuild (AD-0 … AD-5).
 NOTE: the si 180/180 floor is CRASH-FREEDOM only. Design quality gates: scorer-v2
-corpus ratchet (28/60) + Mautz decisions-reproduced ratchet (8/12) in evals/_cross —
+corpus ratchet (50/60 as of 2026-12-02) + Mautz decisions-reproduced ratchet (8/12) in evals/_cross —
 both may only go UP (`evals/si/v2-baseline.json`). Auto-design product path is
 `solveBest` (generate-and-score); `prefs._legacySolve` keeps the old single pass.
